@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Boutique - Premium v21 (Stable)</title>
+    <style>
+        :root { --pink-bg: #fdf2f8; --pink-main: #ff85c0; --pink-dark: #d53f8c; --border-color: #fbcfe8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--pink-bg); padding: 10px; margin: 0; font-weight: 900; }
+        .greeting { background: linear-gradient(135deg, #f687b3, #d53f8c); color: white; padding: 15px; border-radius: 15px; text-align: center; margin-bottom: 10px; }
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .sum-card { padding: 12px 5px; border-radius: 12px; color: white; text-align: center; font-size: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .card { background: white; padding: 15px; border-radius: 20px; margin-bottom: 15px; border: 2.5px solid var(--border-color); }
+        h2 { color: var(--pink-dark); text-align: center; font-size: 1rem; margin: 0 0 10px 0; }
+        input, select { width: 100%; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid var(--border-color); box-sizing: border-box; font-weight: 900; }
+        .img-box { border: 2px dashed var(--pink-main); border-radius: 12px; padding: 10px; text-align: center; background: #fff; cursor: pointer; }
+        #previewImg { width: 80px; height: 80px; object-fit: cover; display: none; margin: 5px auto; border-radius: 10px; border: 1px solid var(--pink-main); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #fce7f3; padding: 8px 4px; border: 1.5px solid var(--border-color); font-size: 0.6rem; }
+        td { padding: 8px 3px; border: 1.5px solid var(--border-color); text-align: center; font-size: 0.65rem; background: #fff; vertical-align: middle; }
+        .display-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid #eee; }
+        .btn-sell { background: #3182ce; color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 900; margin-bottom: 5px; }
+        .btn-plus { background: #ed64a6; color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 900; }
+        .btn-del { background: #ff4d4f; color: white; border: none; padding: 5px; border-radius: 5px; cursor: pointer; margin-top: 5px; }
+        .btn-view { padding: 12px 5px; border-radius: 12px; border: none; color: white; font-weight: 900; cursor: pointer; font-size: 0.75rem; }
+        .modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); }
+        .modal-content { background: var(--pink-bg); margin: 5% auto; padding: 15px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 20px; position: relative; border: 3px solid var(--pink-main); box-sizing: border-box; }
+        .close-btn { position: sticky; top: 0; float: right; font-size: 28px; font-weight: bold; cursor: pointer; color: var(--pink-dark); z-index: 201; }
+        .loader { display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 300; justify-content: center; align-items: center; flex-direction: column; }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loader">🪄 <b>ခဏစောင့်ပေးပါ...</b></div>
+
+<div class="container">
+    <div class="greeting">🌸 PINK BOUTIQUE - v21 (STABLE) 🌸</div>
+
+    <div class="summary-grid">
+        <div class="sum-card" style="background: #3182ce;">📅 ယနေ့ရောင်းရ<br><span id="todayRev">0</span></div>
+        <div class="sum-card" style="background: #38a169;">📅 ယနေ့မြတ်<br><span id="todayProfit">0</span></div>
+        <div class="sum-card" style="background: #5a67d8;">🗓️ ယခုလရောင်းရ<br><span id="monthRev">0</span></div>
+        <div class="sum-card" style="background: #805ad5;">🗓️ ယခုလမြတ်<br><span id="monthProfit">0</span></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px;">
+        <button class="btn-view" style="background: #6b46c1;" onclick="openModal('logModal')">📜 အရောင်းမှတ်တမ်း</button>
+        <button class="btn-view" style="background: #f6ad55;" onclick="openModal('wishlistModal')">🛍️ ဝယ်ရန်စာရင်း</button>
+    </div>
+
+    <div class="card">
+        <h2>➕ ပစ္စည်းအသစ်ထည့်</h2>
+        <input type="text" id="itemName" placeholder="အထည်အမည်">
+        <div class="img-box" onclick="document.getElementById('fileIn').click()">
+            <img id="previewImg"><span id="uploadTxt">📸 ပုံထည့်ရန် (Resize လုပ်ပေးမည်)</span>
+            <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="processImage(event)">
+        </div>
+        <div style="display:flex; gap:5px;">
+            <input type="number" id="buyP" placeholder="ဝယ်ဈေး">
+            <input type="number" id="sellP" placeholder="ရောင်းဈေး">
+        </div>
+        <input type="number" id="qty" placeholder="အရေအတွက်">
+        <button style="width:100%; padding:15px; background:var(--pink-main); color:white; border:none; border-radius:12px; font-weight:900;" onclick="handleAddItem()">စာရင်းသွင်းမည် ✨</button>
+    </div>
+
+    <div class="card">
+        <h2>📦 လက်ကျန်စာရင်း</h2>
+        <input type="text" id="invSearch" placeholder="🔍 ရှာရန်..." onkeyup="filterInventory()">
+        <table id="inventoryTable">
+            <thead><tr><th>ပုံ/အမည်</th><th>ဝယ်/ရောင်း</th><th>ကျန်</th><th></th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="logModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('logModal')">&times;</span>
+        <h2>📜 အရောင်းမှတ်တမ်း</h2>
+        <div id="salesLogs"></div>
+    </div>
+</div>
+
+<div id="wishlistModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('wishlistModal')">&times;</span>
+        <h2>🛍️ ဝယ်ရန်စာရင်း</h2>
+        <select id="wishSelect" onchange="document.getElementById('wishInput').value=this.value"><option value="">-- ရွေးပါ --</option></select>
+        <input type="text" id="wishInput" placeholder="အထည်အမည်">
+        <input type="number" id="wishQty" placeholder="အရေအတွက်">
+        <button onclick="addWish()" style="background:var(--pink-main); color:white; border:none; padding:12px; border-radius:10px; width:100%; font-weight:900;">မှတ်မည်</button>
+        <ul id="wishListUI" style="margin-top:15px; list-style:none; padding:0;"></ul>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfb6PbiKYyXh32i9X8hXN_mKyOyHJtDp8k9xhvOJM0oMBh_itltD6ejo3n9XWQmHG1sw/exec";
+    let allInventory = []; 
+    let base64Image = "";
+
+    function openModal(id) { document.getElementById(id).style.display = 'block'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function processImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 100; canvas.height = 100; // Resize to 100x100
+                    ctx.drawImage(img, 0, 0, 100, 100);
+                    base64Image = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('previewImg').src = base64Image;
+                    document.getElementById('previewImg').style.display = 'block';
+                    document.getElementById('uploadTxt').style.display = 'none';
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function loadData() {
+        try {
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
+            allInventory = data.inventory || [];
+            renderInventory(allInventory);
+            renderLogs(data.logs || []);
+            updateWishSelect();
+        } catch(e) { console.error("Load error:", e); }
+    }
+
+    function renderInventory(items) {
+        const body = document.getElementById('inventoryBody');
+        body.innerHTML = items.map(i => {
+            const b = Number(i.buy || 0); const s = Number(i.sell || 0); const q = Number(i.qty || 0);
+            return `<tr>
+                <td style="text-align:left;"><img src="${i.img || ''}" class="display-img"><br>${i.name}</td>
+                <td>${b.toLocaleString()}<br>${s.toLocaleString()}</td>
+                <td style="font-size:1rem; color:var(--pink-dark);"><b>${q}</b></td>
+                <td>
+                    <button class="btn-sell" onclick="sellItemPrompt('${i.id}', ${q}, ${b}, ${s})">ရောင်း</button>
+                    <button class="btn-plus" onclick="plusStockPrompt('${i.id}', ${q})">ပေါင်း</button>
+                    <button class="btn-del" onclick="deleteItem('${i.id}')">🗑️</button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    async function handleAddItem() {
+        const name = document.getElementById('itemName').value.trim();
+        const buy = Number(document.getElementById('buyP').value);
+        const sell = Number(document.getElementById('sellP').value);
+        const qty = Number(document.getElementById('qty').value);
+
+        if(!name || !qty) return alert("အချက်အလက်ဖြည့်ပါ");
+
+        let existing = allInventory.find(i => i.name === name && Number(i.buy) === buy && Number(i.sell) === sell);
+        
+        document.getElementById('loading').style.display = 'flex';
+        if(existing) {
+            // ပေါင်းရုံပဲ
+            await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "sell", id: existing.id, newQty: Number(existing.qty) + qty, sellQty: 0, profit: 0 }) });
+        } else {
+            // အသစ်ထည့်
+            await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "add", name, buy, sell, qty, img: base64Image }) });
+        }
+        location.reload();
+    }
+
+    function sellItemPrompt(id, curQty, buy, sell) {
+        let q = prompt("ဘယ်နှထည်ရောင်းမလဲ?", "1");
+        if(!q) return;
+        q = Number(q);
+        if(curQty < q) return alert("မလောက်ပါ");
+        updateAction(id, curQty - q, q, (sell - buy) * q);
+    }
+
+    function plusStockPrompt(id, curQty) {
+        let q = prompt("ဘယ်နှထည် ထပ်ပေါင်းမလဲ?", "1");
+        if(!q) return;
+        updateAction(id, curQty + Number(q), 0, 0);
+    }
+
+    async function updateAction(id, newQty, sellQty, profit) {
+        document.getElementById('loading').style.display = 'flex';
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "sell", id, newQty, sellQty, profit }) });
+        location.reload();
+    }
+
+    function renderLogs(logs) {
+        const logBox = document.getElementById('salesLogs');
+        let tProf = 0, tRev = 0;
+        const today = new Date().toLocaleDateString();
+
+        let html = "<table><thead><tr><th>ပုံ/အမည်</th><th>ဈေး/မြတ်</th><th></th></tr></thead><tbody>";
+        logs.reverse().forEach(l => {
+            const sPrice = Number(l.sPrice || 0); const qty = Number(l.qty || 0); const prof = Number(l.profit || 0);
+            if(new Date(l.date).toLocaleDateString() === today) { tProf += prof; tRev += (sPrice * qty); }
+            
+            html += `<tr>
+                <td style="text-align:left;"><img src="${l.img || ''}" class="display-img"><br>${l.name} (${qty})</td>
+                <td>${sPrice.toLocaleString()}<br><span style="color:green;">+${prof.toLocaleString()}</span></td>
+                <td><button class="btn-del" style="padding:4px;" onclick="deleteLog(${l.rowId})">🗑️</button></td>
+            </tr>`;
+        });
+        logBox.innerHTML = html + "</tbody></table>";
+        document.getElementById('todayRev').innerText = tRev.toLocaleString();
+        document.getElementById('todayProfit').innerText = tProf.toLocaleString();
+    }
+
+    async function deleteItem(id) { if(confirm("ဖျက်မှာလား?")) { document.getElementById('loading').style.display = 'flex'; await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteItem", id }) }); location.reload(); } }
+    async function deleteLog(rowId) { if(confirm("မှတ်တမ်းဖျက်မှာလား?")) { document.getElementById('loading').style.display = 'flex'; await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteLog", rowId }) }); location.reload(); } }
+    
+    function filterInventory() {
+        const term = document.getElementById('invSearch').value.toLowerCase();
+        renderInventory(allInventory.filter(i => i.name.toLowerCase().includes(term)));
+    }
+
+    function updateWishSelect() {
+        const sel = document.getElementById('wishSelect');
+        sel.innerHTML = '<option value="">-- ရွေးပါ --</option>' + allInventory.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
+    }
+
+    // Wishlist basic
+    function addWish() {
+        const n = document.getElementById('wishInput').value; const q = document.getElementById('wishQty').value;
+        if(!n || !q) return;
+        let list = JSON.parse(localStorage.getItem('pink_wish_v21') || "[]");
+        list.push({n, q}); localStorage.setItem('pink_wish_v21', JSON.stringify(list));
+        document.getElementById('wishInput').value = ""; renderWish();
+    }
+    function renderWish() {
+        const list = JSON.parse(localStorage.getItem('pink_wish_v21') || "[]");
+        document.getElementById('wishListUI').innerHTML = list.map((it, idx) => `<li style="background:#fff; padding:8px; border-radius:8px; margin-bottom:5px; border:1px solid var(--border-color); display:flex; justify-content:space-between; font-size:0.8rem;"><b>${it.n}</b> <span>${it.q} ထည်</span> <span onclick="delWish(${idx})" style="color:red;">🗑️</span></li>`).join('');
+    }
+    function delWish(idx) {
+        let list = JSON.parse(localStorage.getItem('pink_wish_v21') || "[]");
+        list.splice(idx, 1); localStorage.setItem('pink_wish_v21', JSON.stringify(list));
+        renderWish();
+    }
+
+    loadData(); renderWish();
+</script>
+</body>
+</html>
